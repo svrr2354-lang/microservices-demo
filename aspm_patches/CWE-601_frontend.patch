@@ -1,0 +1,19 @@
+diff --git a/src/frontend/handlers.go b/src/frontend/handlers.go
+--- a/src/frontend/handlers.go
++++ b/src/frontend/handlers.go
+@@ -421,8 +421,13 @@
+ 	if referer == "" {
+ 		referer = "/"
+ 	}
+-	w.Header().Set("Location", referer)
+-	w.WriteHeader(http.StatusFound)
++	if referer != "" && strings.HasPrefix(referer, "http://") || strings.HasPrefix(referer, "https://") {
++		w.Header().Set("Location", referer)
++		w.WriteHeader(http.StatusFound)
++	} else {
++		logrus.WithField("referer", referer).Warn("Invalid referer header")
++		w.WriteHeader(http.StatusBadRequest)
++	}
+ }
+ 
+ // chooseAd queries for advertisements available and randomly chooses one, if
